@@ -14,11 +14,13 @@ class Labels {
 const defaultRadius = 8.0;
 
 const defaultBorderRadius = BorderRadius.all(Radius.circular(defaultRadius));
-
+final _baseLight = ThemeData.light();
 final lightTheme = ThemeData.light().copyWith(
   scaffoldBackgroundColor: const Color(0xfff0f0f0),
-  backgroundColor: const Color(0xffdadada),
-  toggleableActiveColor: Colors.cyan,
+  colorScheme: _baseLight.colorScheme.copyWith(
+    primary: Colors.cyan, // Switch/Checkbox/Radio 等元件的主色
+    surface: const Color(0xffdadada), // 原本的 backgroundColor
+  ),
   inputDecorationTheme: ThemeData.light().inputDecorationTheme.copyWith(
         isDense: true,
         fillColor: Colors.white,
@@ -35,9 +37,12 @@ final lightTheme = ThemeData.light().copyWith(
   textButtonTheme: TextButtonThemeData(style: _lightTextButtonStyle),
 );
 
+final _baseDark = ThemeData.dark();
 final darkTheme = ThemeData.dark().copyWith(
-  backgroundColor: Colors.grey.shade700,
-  toggleableActiveColor: Colors.cyan,
+  colorScheme: _baseDark.colorScheme.copyWith(
+    primary: Colors.cyan,
+    surface: Colors.grey.shade700,
+  ),
   textSelectionTheme: ThemeData.light()
       .textSelectionTheme
       .copyWith(selectionColor: Colors.cyan.shade700),

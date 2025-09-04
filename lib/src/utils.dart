@@ -91,12 +91,17 @@ List<Color> getPixelColors(
       ),
     );
 
-Color getPixelColor(img.Image image, Offset offset) => (offset.dx >= 0 &&
-        offset.dy >= 0 &&
-        offset.dx < image.width &&
-        offset.dy < image.height)
-    ? abgr2Color(image.getPixel(offset.dx.toInt(), offset.dy.toInt()))
-    : const Color(0x00000000);
+Color getPixelColor(img.Image image, Offset offset) {
+  if (offset.dx < 0 ||
+      offset.dy < 0 ||
+      offset.dx >= image.width ||
+      offset.dy >= image.height) {
+    return const Color(0x00000000);
+  }
+
+  final px = image.getPixel(offset.dx.toInt(), offset.dy.toInt());
+  return Color.fromARGB(px.a.toInt(), px.r.toInt(), px.g.toInt(), px.b.toInt());
+}
 
 ui.Offset _offsetFromIndex(int index, int numColumns) => Offset(
       (index % numColumns).toDouble(),
@@ -119,8 +124,15 @@ Future<img.Image?> repaintBoundaryToImage(
     final rawImage = await renderer.toImage(pixelRatio: 1);
     final byteData =
         await rawImage.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final pngBytes = byteData!.buffer.asUint8List();
-    return img.Image.fromBytes(rawImage.width, rawImage.height, pngBytes);
+    if (byteData == null) return null;
+
+    return img.Image.fromBytes(
+      width: rawImage.width,
+      height: rawImage.height,
+      bytes: byteData.buffer,
+      numChannels: 4,
+      order: img.ChannelOrder.rgba,
+    );
   } catch (err) {
     return null;
   }
